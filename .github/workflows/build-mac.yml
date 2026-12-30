@@ -33,7 +33,7 @@ jobs:
 
       - name: Package application
         run: |
-          ditto -c -k --sequesterRsrc \
+          ditto -c -k --sequesterRsrc --keepParent \
             "dist/PY Calculator.app" \
             "PY_Calculator_Mac.zip"
 
