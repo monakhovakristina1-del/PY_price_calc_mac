@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>United Travel — Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#111827;--panel:#1f2937;--field:#273449;--text:#f3f4f6;--muted:#9ca3af;--accent:#3b82f6;--border:#374151}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Arial, sans-serif;padding:24px 16px}
+main{width:min(100%,760px);margin:0 auto}
+h1{font-size:clamp(22px,5vw,30px);margin:4px 0 8px}
+.subtitle{color:var(--muted);margin:0 0 24px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;display:grid;gap:18px}
+.field-row{display:grid;grid-template-columns:minmax(105px,1fr) minmax(0,1.35fr) auto;align-items:center;gap:12px}
+.field-row.compact{grid-template-columns:minmax(85px,1fr) minmax(0,1fr) auto}
+label{font-size:15px;color:#e5e7eb}
+input{width:100%;min-width:0;height:46px;border:1px solid var(--border);border-radius:10px;background:var(--field);color:var(--text);font:16px Arial;text-align:center;padding:0 10px;outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 2px #3b82f633}
+input[readonly]{background:#182334;color:#cbd5e1}
+.unit{color:var(--muted);font-size:14px;min-width:28px}
+.section{display:grid;gap:12px}
+.section-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:-4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.subfield{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.subfield label{grid-column:1/-1;color:var(--muted);font-size:13px}
+.note{font-size:12px;color:var(--muted);line-height:1.45;margin:2px 0 0}
+@media(max-width:480px){body{padding:18px 12px}.card{padding:16px;gap:16px}.field-row{grid-template-columns:88px minmax(0,1fr) auto;gap:8px}.field-row.compact{grid-template-columns:75px minmax(0,1fr) auto}.two-col{gap:10px}.unit{min-width:20px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>United Travel — Calculator</h1>
+  <p class="subtitle">Калькулятор стоимости и распределения платежа</p>
+  <div class="card">
+    <section class="section">
+      <div class="field-row">
+        <label for="full_price">Всего:</label>
+        <input id="full_price" type="number" inputmode="decimal" step="0.01" value="0.00">
+        <span class="unit">$</span>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-title">ТУ — комиссия</div>
+      <div class="field-row compact">
+        <label for="commission_tu">ТУ</label>
+        <input id="commission_tu" type="number" inputmode="decimal" step="0.01" value="5.00">
+        <span class="unit">%</span>
+      </div>
+      <div class="field-row">
+        <label for="commission_usd">Комиссия:</label>
+        <input id="commission_usd" readonly value="0.00">
+        <span class="unit">$</span>
+      </div>
+      <div class="field-row">
+        <label for="commision_byn">В BYN:</label>
+        <input id="commision_byn" readonly value="0.00">
+        <span class="unit">BYN</span>
+      </div>
+      <div class="field-row compact">
+        <label for="byn_excrate">Курс BYN:</label>
+        <input id="byn_excrate" type="number" inputmode="decimal" step="0.01" value="0.00">
+        <span class="unit"></span>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-title">ОСН — основная сумма</div>
+      <div class="field-row">
+        <label for="main_price_percent">ОСН:</label>
+        <input id="main_price_percent" readonly value="95.00">
+        <span class="unit">%</span>
+      </div>
+      <div class="field-row">
+        <label for="main_price">Стоимость:</label>
+        <input id="main_price" readonly value="0.00">
+        <span class="unit">$</span>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-title">Распределение основной суммы</div>
+      <div class="two-col">
+        <div class="subfield">
+          <label for="first_price_percent">Первая часть</label>
+          <input id="first_price_percent" type="number" inputmode="decimal" step="0.01" value="0.00">
+          <span class="unit">%</span>
+          <input id="first_prise_usd" readonly value="0.00">
+          <span class="unit">$</span>
+        </div>
+        <div class="subfield">
+          <label for="second_price_percent">Вторая часть</label>
+          <input id="second_price_percent" type="number" inputmode="decimal" step="0.01" value="0.00">
+          <span class="unit">%</span>
+          <input id="secod_price_usd" readonly value="0.00">
+          <span class="unit">$</span>
+        </div>
+      </div>
+      <p class="note">Изменяй процент первой или второй части — второй процент автоматически станет дополнением до 100%.</p>
+    </section>
+  </div>
+</main>
+<script>
+const ids = ["full_price","commission_tu","commission_usd","commision_byn","byn_excrate","main_price_percent","main_price","first_price_percent","first_prise_usd","second_price_percent","secod_price_usd"];
+const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+const number = id => {
+  const raw = el[id].value.trim().replace(",", ".");
+  const n = Number(raw);
+  return raw === "" || !Number.isFinite(n) ? 0 : n;
+};
+const rounded = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const display = (id, value) => { el[id].value = rounded(value).toFixed(2); };
+
+function calculate(changed) {
+  const total = number("full_price");
+  const tu = number("commission_tu");
+  const exchange = number("byn_excrate");
+
+  const mainPercent = rounded(100 - tu);
+  const commissionUsd = rounded(total * tu / 100);
+  const mainPrice = rounded(total * mainPercent / 100);
+  const commissionByn = rounded(commissionUsd * exchange);
+
+  let firstPercent = number("first_price_percent");
+  let secondPercent = number("second_price_percent");
+  if (changed === "first_price_percent") secondPercent = rounded(100 - firstPercent);
+  if (changed === "second_price_percent") firstPercent = rounded(100 - secondPercent);
+
+  display("commission_usd", commissionUsd);
+  display("commision_byn", commissionByn);
+  display("main_price_percent", mainPercent);
+  display("main_price", mainPrice);
+  if (changed === "first_price_percent") display("second_price_percent", secondPercent);
+  if (changed === "second_price_percent") display("first_price_percent", firstPercent);
+  display("first_prise_usd", mainPrice * firstPercent / 100);
+  display("secod_price_usd", mainPrice * secondPercent / 100);
+}
+
+["full_price","commission_tu","byn_excrate"].forEach(id => {
+  el[id].addEventListener("input", () => calculate(id));
+  el[id].addEventListener("blur", () => { display(id, number(id)); calculate(id); });
+});
+["first_price_percent","second_price_percent"].forEach(id => {
+  el[id].addEventListener("input", () => calculate(id));
+  el[id].addEventListener("blur", () => { display(id, number(id)); calculate(id); });
+});
+calculate();
+</script>
+</body>
+</html>
